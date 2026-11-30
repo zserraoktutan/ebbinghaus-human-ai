@@ -104,6 +104,7 @@ def sekil(ins, mod, yol, sinir=45):
                 capsize=4, label="İnsan (ort. ± %95 GA)")
     renk = {"A": "tab:orange", "B-fiz": "tab:blue"}
     kay = {"A": 0.0, "B-fiz": 0.2}
+    oklar = False
     for rejim, m in mod.items():
         xr = x + kay.get(rejim, 0)
         ax.errorbar(xr, m["ort"].astype(float), yerr=m["sd"].astype(float), fmt="s",
@@ -112,6 +113,7 @@ def sekil(ins, mod, yol, sinir=45):
             if pd.isna(r["ort"]) and r["yon"] != 0:
                 y = sinir - 3 if r["yon"] > 0 else -sinir + 3
                 ax.plot(xi, y, marker="^" if r["yon"] > 0 else "v", color=renk.get(rejim, "gray"), ms=11)
+    oklar = True
     ax.axhline(0, ls="--", color="gray", lw=1)
     ax.axvline(4.5, color="lightgray", lw=1)
     ax.set_ylim(-sinir, sinir)
@@ -120,7 +122,8 @@ def sekil(ins, mod, yol, sinir=45):
     ax.set_xlabel("koşul (çevre / merkez oranı)")
     ax.set_ylabel("kayma, 'tek'e göre (%)\n> 0: merkez büyük algılanıyor")
     ax.legend(fontsize=10, loc="upper left", bbox_to_anchor=(1.01, 1))
-    fig.text(0.5, -0.02, "▲ / ▼ model PSE'si eğitim aralığının (0,6–1,4) dışında", ha="center", fontsize=10)
+    if oklar:
+        fig.text(0.5, -0.02, "▲ / ▼ model PSE'si eğitim aralığının (0,6–1,4) dışında", ha="center", fontsize=10)
     plt.tight_layout()
     plt.savefig(yol, dpi=200, bbox_inches="tight")
 
