@@ -137,7 +137,7 @@ def main():
     tablo.to_csv(model_k / "karsilastirma_tablo.csv")
     olc = olculer(ins, mod)
     olc.to_csv(model_k / "karsilastirma_olculer.csv", index=False)
-    sekil(ins, mod, model_k / "sekil_karsilastirma.png")
+    sekil(ins, {"B-fiz": mod["B-fiz"]}, model_k / "sekil_karsilastirma_yakin.png", sinir=15)
 
     pd.set_option("display.width", 200)
     print("Koşul başına kayma (%, 'tek'e göre):")
