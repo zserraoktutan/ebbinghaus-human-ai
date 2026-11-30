@@ -12,6 +12,8 @@ fonksiyonlarıyla kendisi yapar; önce fit_pse.py çalıştırmak gerekmez.
     2_grup_pse.csv       koşul başına ortalama kayma, %95 bootstrap GA
     3_hipotezler.csv     H1, H2a, H2b, H3: istatistik, p, Holm, d_z, GA
     4_cihaz.csv          cihaz (L1/L2/L3) başına n, kare hızı, koşul ortalamaları
+    5_tepki_suresi.csv   koşul x karşılaştırma düzeyi: katılımcı medyanlarının ortalaması
+    sekil_RT.png         tepki süresi ~ karşılaştırma düzeyi (yedek şekil)
     katilimci_M.csv      katılımcı x koşul M tablosu (sansürlüler işaretli)
     sekil_A.png          M ~ log2(oran), yakın (çizgi) ve uzak (nokta)
 
@@ -185,6 +187,41 @@ def device_table(raw, M):
     return agg, test, info
 
 
+def rt_summary(clean):
+    """Katılımcı başına medyan RT (geçerli yanıtlar), sonra katılımcılar üzerinden ortalama."""
+    d = clean.copy()
+    d["condition"] = d["condition"].replace(ALIAS)
+    pp = d.groupby(["participant", "condition", "comparison"])["rt"].median().reset_index()
+    tab = (pp.groupby(["condition", "comparison"])["rt"]
+             .agg(ort="mean", sd="std", n="size").reset_index())
+    tab["ga95"] = 1.96 * tab["sd"] / np.sqrt(tab["n"])
+    genel = d.groupby("participant")["rt"].median()
+    return tab, genel
+
+
+def plot_RT(tab, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    # En yavaş yanıt PSE'nin (algısal eşitliğin) olduğu yerde beklenir:
+    # r0.4'te sağa (>1), r2.0'da sola (<1) kayar.
+    show = [("tek", "#555", "o"), ("r0.4", "#1f4e79", "s"), ("r2.0", "#c55a11", "^")]
+    fig, ax = plt.subplots(figsize=(6.5, 4.5))
+    for c, col, mk in show:
+        t = tab[tab["condition"] == c].sort_values("comparison")
+        if len(t):
+            ax.errorbar(t["comparison"], t["ort"], yerr=t["ga95"], marker=mk, color=col,
+                        capsize=3, label=c)
+    ax.axvline(1.0, color="#ccc", lw=0.8)
+    ax.set_xlabel("karşılaştırma / merkez çap oranı")
+    ax.set_ylabel("tepki süresi (s), katılımcı medyanlarının ort.")
+    ax.set_title("Tepki süresi: en yavaş yanıt algısal eşitlikte")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def plot_A(M, path):
     import matplotlib
     matplotlib.use("Agg")
@@ -274,6 +311,15 @@ def main():
         print(f"Cihazlar arası H1 eğimi farkı: {test[0]}, p = {test[1].pvalue:.3f}")
     else:
         print("Cihaz farkı testi için her cihazda en az 2 katılımcı gerekli; şimdilik yalnızca betimsel.")
+
+    print("\n=== 5. Tepki süresi (s) ===")
+    rt, genel = rt_summary(clean)
+    rt.to_csv(out / "5_tepki_suresi.csv", index=False)
+    print(f"Katılımcı medyanları: ort. {genel.mean():.3f} s, sd {genel.std():.3f}, "
+          f"aralık {genel.min():.3f}-{genel.max():.3f}")
+    print(rt.pivot(index="condition", columns="comparison", values="ort")
+            .reindex([c for c in ORDER if c in set(rt["condition"])]).round(3).to_string())
+    plot_RT(rt, out / "sekil_RT.png")
 
     plot_A(M, out / "sekil_A.png")
     print(f"\nÇıktılar: {out}/")
