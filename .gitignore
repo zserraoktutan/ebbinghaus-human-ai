@@ -225,3 +225,4 @@ data/
 deneme*
 *_lastrun.py
 *.pt
+__pycache__/
