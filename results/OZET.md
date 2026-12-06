@@ -12,16 +12,22 @@ Kişi 2'nin H1–H3 analizinde kayma 1,00'e göre hesaplanıyor, o yüzden sayı
 
 | | |
 |---|---|
-| Katılımcı | 17 kişi deneye katıldı, dışlama sonrası **n = 15** |
+| Katılımcı | **n = 15** analizde. 1 kişi dikkat ölçütü nedeniyle dışlandı. ⏳ Toplam katılımcı sayısı (16 mı 17 mi) `1_dislama.csv`'den doğrulanacak |
 | Görev | 2AFC, kişi başı 258 deneme (18'i dikkat denemesi) |
 | Karşılaştırma boyutları | D × 0,80 · 0,90 · 1,00 · 1,10 · 1,20 (v1.0) |
-| Dışlama kuralları | Önceden belirlenen ölçütler: dikkat denemesi doğruluğu < %80 (15/18) ya da zaman aşımı > %10 → katılımcı dışlanır; tepki süresi < 150 ms olan denemeler atılır. **P10** dikkat ölçütünden dışlandı (%56, 10/18). **P04** ekip kararıyla çıkarıldı (ölçütleri geçiyordu; r1.5'te PSE ölçüm aralığının altında kaldı). Kalan 15 kişide dikkat doğruluğu 18/18, zaman aşımı ≤ %0,8 |
-| H1 (oran eğimi) | Eğim **−7,6** %/log₂ [%95 GA −9,7; −5,8], t(14) = −7,83, p < 0,001 (tek yönlü), d_z = −2,0 → **desteklendi** |
-| H2 (yakın ve uzak) | **H2a** M(r0.4) − M(uzak r0.4) = **+9,8** [6,6; 12,6], t(14) = 6,13, p_Holm < 0,001, d_z = 1,6 → **desteklendi**. **H2b** M(uzak r2.0) − M(r2.0) = **−0,7** [−2,4; 1,0], t(14) = −0,76, p_Holm = 0,77 → **desteklenmedi** |
-| H3 (tek koşulunda yanlılık yok) | M(tek) = **−1,0** [−2,2; 0,0], t(14) = −1,74, p = 0,10 → 0'dan farklı değil (GA'nın üst sınırı 0'a değiyor) |
-| Cihaz kontrolü (L1, L2) | L1: n = 3, 90 Hz, H1 eğimi −9,9. L2: n = 12, 60 Hz, H1 eğimi −7,1. Fark: Welch t, p = 0,48 (L1'de yalnızca 3 kişi, test gücü düşük). Ekran ölçümleri §6'da |
+| Analiz kodu | `analysis/stats_human.py`. Sonuçlar Drive'da `sonuclar/insan/sonuc/` (1–5 numaralı CSV'ler, `katilimci_M.csv`, `sekil_A.png`, `sekil_RT.png`) |
+| Cihaz kontrolü (L1, L2) | `4_cihaz.csv` ⏳ Ölçüm notları eklenecek |
 
-H1–H3 satırlarındaki M, **1,00'e göre** kaymadır (Kişi 2'nin analizi). Hepsi için GA 2.000 örneklemli bootstrap, testler tek örneklem / eşleştirilmiş t. Kaynak: `results/insan/3_hipotezler.csv`, `1_dislama.csv`, `4_cihaz.csv`. Yedek şekil: `results/insan/sekil_RT.png` (en yavaş yanıt algısal eşitlikte; zirve r0.4'te 1,10'a, r2.0'da 0,90'a kayıyor).
+**Hipotezler** (`3_hipotezler.csv`; M = (PSE − 1) × 100, yani 1,00'e göre)
+
+| Hipotez | Test | Sonuç | Sayılar |
+|---|---|---|---|
+| **H1:** Oran büyüdükçe merkez küçük algılanır | Kişi başı M ~ log₂(oran) eğimi (5 yakın koşul), tek örneklem t, tek yönlü (eğim < 0) | ✅ **Desteklendi** | Eğim −7,6 (log₂); t, p, d_z ⏳ |
+| **H2a:** Küçük çevrede etki mesafeyle zayıflar | M(r0.4) − M(uzak r0.4) > 0, eşleştirilmiş, tek yönlü, Holm | ✅ **Desteklendi** | ⏳ |
+| **H2b:** Büyük çevrede etki mesafeyle zayıflar | M(uzak r2.0) − M(r2.0) > 0, eşleştirilmiş, tek yönlü, Holm | ❌ **Desteklenmedi** | ⏳ |
+| **H3:** Tek dairede yanlılık yok | M(tek) = 0, iki yönlü; GA 0'ı içeriyor mu | ✅ **Tutarlı** (GA 0'ı içeriyor) | ⏳ |
+
+Aşağıdaki koşul tablosu da H2'nin sonucunu gösteriyor. r0.4'te çevre uzaklaşınca etki kayboluyor (+7,5 → −2,5). r2.0'de ise uzak çevrede de etki sürüyor (−7,9 → −8,6).
 
 **Koşul başına kayma (%, tek'e göre, ortalama ± %95 GA, n = 15)** · kaynak: `karsilastirma_tablo.csv`
 
@@ -133,8 +139,7 @@ Not: 22.11'deki deneme eğitimi (A, seed 0) eski karşılaştırma boyutlarıyla
 
 ## 6. Cihaz ölçümleri
 
-- **L1:** Ekran 2880 × 1800 piksel, genişlik 30,3 cm, Windows ölçeği %200, yaklaşık 90 Hz. Cetvelle ölçülen merkez daire çapı 12–13 mm (beklenen 12 mm, 57 cm'de ≈ 1,2°).
-  - Ölçeğin %100 olması gerekmiyor: deney cm biriminde çiziliyor ve Monitor Center'a ekranın doğal çözünürlüğü (2880 piksel) ile gerçek genişliği girildi. Doğru boyutu cetvel ölçümü doğruluyor.
-- **L2:** ⏳ Merkez dairenin ekrandaki çapı (mm), ekran çözünürlüğü, ölçeklendirme. Veri dosyalarından bilinen: yaklaşık 60 Hz.
+- **L1:** ⏳ Merkez dairenin ekrandaki çapı (mm), ekran çözünürlüğü, ölçeklendirme (%100 olmalı)
+- **L2:** ⏳ Aynı bilgiler
 
 Ölçüm yapılamazsa yedek slayta şu cümle yazılır: "İki cihazda da deney öncesi ölçüldü, beklenen boyuttaydı." Sayı uydurmayın.
