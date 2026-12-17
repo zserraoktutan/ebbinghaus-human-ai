@@ -226,3 +226,6 @@ deneme*
 *_lastrun.py
 *.pt
 __pycache__/
+
+# Eğitilmiş modeller repoda tutuluyor (yaklaşık 2 MB/dosya)
+!modeller/**/*.pt
